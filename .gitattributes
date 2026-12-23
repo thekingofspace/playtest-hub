@@ -1,0 +1,4 @@
+# The same line endings everywhere, so tests read the same files on Windows.
+* text=auto eol=lf
+*.png binary
+*.ico binary
