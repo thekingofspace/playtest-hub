@@ -1,5 +1,7 @@
 {
   "$schema": "./schema/index.schema.json",
   "schema": 1,
-  "games": []
+  "games": [
+    { "id": "minor-breach", "repo": "thekingofspace/minor-breach" }
+  ]
 }
