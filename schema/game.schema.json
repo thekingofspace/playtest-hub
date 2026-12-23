@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Playtest Hub: game index",
+  "description": "What a game is and which release players should have.",
+  "type": "object",
+  "required": ["schema", "name", "version"],
+  "anyOf": [{ "required": ["windows"] }, { "required": ["linux"] }],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "description": "One or two sentences.", "type": "string" },
+    "version": {
+      "description": "The version players should have. Players with any other version are offered this one.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._+/-]+$"
+    },
+    "tag": {
+      "description": "Tag of the GitHub release. {version} is replaced by the version.",
+      "type": "string",
+      "default": "v{version}"
+    },
+    "icon": {
+      "description": "Path of a square PNG in this repository, ideally 256 by 256.",
+      "type": "string"
+    },
+    "notes": { "description": "What testers should try in this version.", "type": "string" },
+    "keep": {
+      "description": "Files and folders inside the game's folder that survive an update, such as saves.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "windows": { "$ref": "#/definitions/build" },
+    "linux": { "$ref": "#/definitions/build" }
+  },
+  "definitions": {
+    "build": {
+      "type": "object",
+      "required": ["asset", "exe"],
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "description": "Name of the file attached to the release: .zip, .tar.gz, or the program itself. {version} is replaced by the version.",
+          "type": "string"
+        },
+        "exe": {
+          "description": "The program to start, as a path inside the archive with forward slashes.",
+          "type": "string"
+        },
+        "args": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

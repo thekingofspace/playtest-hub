@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Playtest Hub: main index",
+  "description": "The list of games the app shows.",
+  "type": "object",
+  "required": ["schema", "games"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "repo"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Names the game's folder on players' computers. Never change it once players have the game.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "repo": {
+            "description": "The public GitHub repository with the game's index and releases, as owner/name.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*$"
+          },
+          "index": {
+            "description": "Path of the game's index in its repository.",
+            "type": "string",
+            "default": "index.json"
+          },
+          "branch": {
+            "description": "Branch to read the game's index from. Without it, the repository's default branch.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Shown until the game's own index has loaded.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Shown until the game's own index has loaded.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

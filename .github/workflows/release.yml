@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.system }})
+    strategy:
+      matrix:
+        include:
+          # An older Ubuntu, so the program also starts on systems that aren't up to date.
+          - { system: linux, runner: ubuntu-latest, container: "ubuntu:22.04" }
+          - { system: windows, runner: windows-latest, container: "" }
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install build tools
+        if: matrix.system == 'linux'
+        run: |
+          apt-get update
+          apt-get install -y build-essential ca-certificates curl git pkg-config
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v7
+      - name: Check that the tag is the version in Cargo.toml
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: cargo build --release --locked --bin playtest-hub
+      - name: Pack
+        run: |
+          mkdir dist
+          if [ "${{ matrix.system }}" = windows ]; then
+            cp target/release/playtest-hub.exe dist/playtest-hub-windows.exe
+          else
+            tar -C target/release -czf dist/playtest-hub-linux.tar.gz playtest-hub
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.system }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "Playtest Hub ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
