@@ -8,6 +8,10 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/check.yml
+
   build:
     name: Build (${{ matrix.system }})
     strategy:
@@ -49,7 +53,7 @@ jobs:
 
   publish:
     name: Publish
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
